@@ -18,6 +18,7 @@
 
 import { listRows, allRows, saveRows } from '@/data/local-store'
 import type { EntryRow } from '@/data/types'
+import { detailLinkedToSheet } from '@/domain/point-chain'
 
 /* ------------------------------------------------------------------ */
 /* 类型定义                                                           */
@@ -376,18 +377,17 @@ export function flowDetailSketchLink(): CrossModuleOutput[] {
   const outputs: CrossModuleOutput[] = []
 
   for (const sketch of sketches) {
-    const linkedDetails = details.filter(d =>
-      String(d['连接关系']).includes(String(sketch['图幅编号']))
-    )
+    // 实际点链：连接关系逐段精确命中本图幅、且未被撤回失去关联资格的碎部点
+    const linkedDetails = details.filter(d => detailLinkedToSheet(d, sketch['图幅编号']))
     if (linkedDetails.length > 0) {
-      const featureNames = linkedDetails.map(d => String(d['地物名称']))
+      const chain = linkedDetails.map(d => `${d['点号']} ${d['地物名称']}`)
       outputs.push({
         sourceModule: 'detail',
         sourceId: Number(linkedDetails[0].id),
         sourceField: '地物名称',
         targetModule: 'sketch',
         targetId: Number(sketch.id),
-        summary: `草图 ${sketch['草图名称']} (${sketch['图幅编号']}) 关联碎部 ${linkedDetails.length} 点: ${featureNames.join(', ')}`,
+        summary: `草图 ${sketch['草图名称']} (${sketch['图幅编号']}) 关联碎部 ${linkedDetails.length} 点: ${chain.join(', ')}`,
         status: 'linked',
       })
     } else {
@@ -397,7 +397,7 @@ export function flowDetailSketchLink(): CrossModuleOutput[] {
         sourceField: '点号',
         targetModule: 'sketch',
         targetId: Number(sketch.id),
-        summary: `草图 ${sketch['草图名称']} 未关联碎部点`,
+        summary: `草图 ${sketch['草图名称']} (${sketch['图幅编号']}) 未关联碎部点`,
         status: 'unlinked',
       })
     }

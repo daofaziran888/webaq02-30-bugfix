@@ -1,5 +1,6 @@
 import type { EntryRow } from '@/data/types'
 import { listRows } from '@/data/local-store'
+import { detailLinkedToSheet } from '@/domain/point-chain'
 
 export const MODULE = 'detail'
 export const ENTITY = '碎部点记'
@@ -42,14 +43,12 @@ export function detailByFeature(): Map<string, EntryRow[]> {
   return map
 }
 
-/** 碎部点关联的外业草图 */
+/** 碎部点关联的外业草图：连接关系逐段精确命中图幅编号，已撤回不再关联 */
 export function detailLinkedSketches(detailId: number): EntryRow[] {
   const detail = listRows('detail').find(r => Number(r.id) === detailId)
   if (!detail) return []
   const sketches = listRows('sketch')
-  return sketches.filter(s =>
-    String(detail['连接关系']).includes(String(s['图幅编号']))
-  )
+  return sketches.filter(s => detailLinkedToSheet(detail, s['图幅编号']))
 }
 
 /** 地物类型统计 */
@@ -68,9 +67,7 @@ export function detailSketchLinkRate(): { linked: number; unlinked: number } {
   const sketches = listRows('sketch')
   let linked = 0, unlinked = 0
   for (const d of details) {
-    const found = sketches.some(s =>
-      String(d['连接关系']).includes(String(s['图幅编号']))
-    )
+    const found = sketches.some(s => detailLinkedToSheet(d, s['图幅编号']))
     if (found) linked++
     else unlinked++
   }

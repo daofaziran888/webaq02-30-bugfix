@@ -139,7 +139,6 @@ import {
   runAction as applyAction,
 } from '@/api/local-service'
 import type { EntryRow } from '@/data/types'
-import { executeAllFlows } from '@/domain/cross-module'
 import type { CrossModuleFlow } from '@/domain/cross-module'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -170,9 +169,11 @@ const statusSummary = computed(() =>
 )
 
 // ----- 跨模块数据流面板 -----
+// 点链检查代码按需加载：展开面板时才取回分析 chunk，台账首载不必传输
 const allFlows = ref<CrossModuleFlow[]>([])
 
-function refreshCrossModule() {
+async function refreshCrossModule() {
+  const { executeAllFlows } = await import('@/domain/cross-module')
   allFlows.value = executeAllFlows()
 }
 
@@ -189,10 +190,10 @@ const relevantFlows = computed(() => {
     }))
 })
 
-function toggleCrossModule() {
+async function toggleCrossModule() {
   showCrossModule.value = !showCrossModule.value
   if (showCrossModule.value && allFlows.value.length === 0) {
-    refreshCrossModule()
+    await refreshCrossModule()
   }
 }
 // ---------------------------

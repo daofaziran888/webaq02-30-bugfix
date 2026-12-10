@@ -1,5 +1,6 @@
 import type { EntryRow } from '@/data/types'
 import { listRows } from '@/data/local-store'
+import { detailLinkedToSheet } from '@/domain/point-chain'
 
 export const MODULE = 'sketch'
 export const ENTITY = '外业草图'
@@ -41,14 +42,12 @@ export function drawerWorkload(): Record<string, number> {
   return workload
 }
 
-/** 草图关联的碎部点 */
+/** 草图关联的碎部点：连接关系逐段精确命中本图幅，且未被撤回 */
 export function sketchLinkedDetails(sketchId: number): EntryRow[] {
   const sketch = listRows('sketch').find(r => Number(r.id) === sketchId)
   if (!sketch) return []
   const details = listRows('detail')
-  return details.filter(d =>
-    String(d['连接关系']).includes(String(sketch['图幅编号']))
-  )
+  return details.filter(d => detailLinkedToSheet(d, sketch['图幅编号']))
 }
 
 /** 草图关联的审查记录 */

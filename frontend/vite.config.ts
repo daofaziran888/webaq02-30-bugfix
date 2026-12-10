@@ -21,5 +21,8 @@ export default defineConfig({
     outDir: 'dist',
     rollupOptions: { input: { app: 'index.html', desk: 'desk.html' } },
     sourcemap: false,
+    // 现代浏览器原生支持 ES 模块与动态 import：
+    // 关掉 modulePreload 包装，首载不再额外传输 polyfill / preload 辅助脚本
+    modulePreload: false,
   },
 })
